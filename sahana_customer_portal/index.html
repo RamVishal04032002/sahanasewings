@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Request Sewing Machine Service | Sahana Sewings</title>
+  <link rel="icon" href="IMG_5629.PNG" type="image/png" />
+  <link rel="apple-touch-icon" href="IMG_5629.PNG" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header class="brand">
+      <div class="brand-identity">
+        <img class="logo" src="IMG_5629.PNG" alt="Sahana Sewings logo" />
+        <div><h1>Sahana Sewings</h1><p data-i18n="brandSubtitle">Service request and tracking</p></div>
+      </div>
+      <button id="languageButton" class="button secondary language-button" type="button">Language: English</button>
+    </header>
+
+    <div id="message" class="message" role="status" aria-live="polite"></div>
+
+    <section id="requestChoicePanel" class="card">
+      <h2 data-i18n="chooseAction">What would you like to do?</h2>
+      <div class="choice-actions">
+        <button id="chooseNewRequest" class="button" type="button" data-i18n="newRequest">Raise a New Request</button>
+        <button id="chooseTrackRequest" class="button secondary" type="button" data-i18n="trackExisting">Track an Existing Request</button>
+      </div>
+    </section>
+
+    <section id="requestPanel" class="card hidden">
+      <h2 data-i18n="requestTitle">Raise a Service Request</h2>
+      <p><span data-i18n="requestIntro">Share your machine details and upload machine photos.</span><br><span data-i18n="billRequirement">A purchase bill is required if you bought the machine from Sahana Sewings; otherwise it is optional.</span></p>
+      <button id="backToChoicesFromForm" class="button secondary" type="button" data-i18n="back">← Back</button>
+      <form id="requestForm">
+        <div class="grid">
+          <label><span data-i18n="name">Name *</span><input name="customerName" required maxlength="120" autocomplete="name" /></label>
+          <label><span data-i18n="phone">Phone number *</span><input name="phone" type="tel" required inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" title="Enter exactly 10 digits" autocomplete="tel-national" /></label>
+          <label><span data-i18n="machineType">Machine type *</span>
+            <select name="machineType" required>
+              <option value="" data-i18n="selectMachine">Select machine type</option>
+              <option value="Tailoring Machine" data-i18n="tailoringMachine">Tailoring Machine</option>
+              <option value="Umbrella Model" data-i18n="umbrellaModel">Umbrella Model</option>
+              <option value="Power / Industrial Machine" data-i18n="industrialMachine">Power / Industrial Machine</option>
+              <option value="Table-top / Embroidery" data-i18n="embroideryMachine">Table-top / Embroidery</option>
+              <option value="Other" data-i18n="other">Other</option>
+            </select>
+          </label>
+          <label><span data-i18n="brandModel">Brand / model</span><input name="brandModel" maxlength="120" placeholder="e.g. Merritt, JACK F6" data-i18n-placeholder="brandModelExample" /></label>
+          <label class="wide"><span data-i18n="address">Address *</span><textarea name="address" required maxlength="500" rows="3"></textarea></label>
+          <label class="wide"><span data-i18n="issue">Problem / complaint *</span><textarea name="issue" required maxlength="1500" placeholder="Describe the issue using words" data-i18n-placeholder="issueExample"></textarea><small data-i18n="issueHelp">Please describe the issue in words; numbers are not accepted here.</small></label>
+          <fieldset class="wide">
+            <legend data-i18n="purchasedFromSahana">Did you buy this machine from Sahana Sewings? *</legend>
+            <label class="radio-choice"><input name="purchasedFromSahana" type="radio" value="yes" required /><span data-i18n="yes">Yes</span></label>
+            <label class="radio-choice"><input name="purchasedFromSahana" type="radio" value="no" required /><span data-i18n="no">No</span></label>
+          </fieldset>
+          <label class="wide"><span data-i18n="machinePhotos">Machine photos *</span><input name="machinePhotos" type="file" accept="image/jpeg,image/png,image/webp" multiple required /><small data-i18n="machinePhotosHelp">Upload one or more clear machine photos (up to 10 MB each).</small></label>
+          <label class="wide" id="billCopyField"><span id="billCopyLabel" data-i18n="purchaseBill">Purchase bill copy *</span><input name="billCopy" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" /><small id="billCopyHelp" data-i18n="purchaseBillHelp">Required if you bought the machine from Sahana Sewings. Otherwise optional.</small></label>
+        </div>
+        <button class="button" type="submit" data-i18n="submitRequest">Submit Service Request</button>
+      </form>
+    </section>
+
+    <section id="requestIdPanel" class="card hidden">
+      <h2 data-i18n="trackByIdTitle">Already submitted? Track by Request ID</h2>
+      <p data-i18n="trackByIdHelp">Enter the request ID you received after submitting. For privacy, this lookup shows only the request status and last-updated time.</p>
+      <button id="backToChoicesFromTracking" class="button secondary" type="button" data-i18n="back">← Back</button>
+      <form id="requestIdForm" class="lookup-form">
+        <label for="requestIdInput"><span data-i18n="requestIdLabel">Request ID</span>
+          <input id="requestIdInput" name="requestId" required maxlength="30" placeholder="Req48215" autocomplete="off" />
+          <small data-i18n="requestIdExample">Example: Req48215</small>
+        </label>
+        <button id="requestIdSubmit" class="button secondary" type="submit" data-i18n="checkStatus">Check Status</button>
+      </form>
+    </section>
+
+    <section id="successPanel" class="card hidden">
+      <h2 data-i18n="submittedTitle">Request submitted</h2>
+      <p data-i18n="submittedHelp">Your service request is now with Sahana Sewings. Save this private tracking link to check updates.</p>
+      <p class="request-id"><span data-i18n="requestIdLabel">Request ID</span>: <strong id="requestId"></strong></p>
+      <a id="trackingLink" class="button link-button" data-i18n="trackThisRequest">Track this request</a>
+      <button id="copyLinkButton" class="button secondary" type="button" data-i18n="copyTrackingLink">Copy tracking link</button>
+      <p class="privacy-note" data-i18n="privateLinkWarning">Anyone with this private link can view the request status. Do not share it publicly.</p>
+    </section>
+
+    <section id="trackingPanel" class="card hidden">
+      <h2 data-i18n="trackingTitle">Service Request Status</h2>
+      <div id="trackingDetails"></div>
+      <p class="privacy-note"><span data-i18n="lastUpdated">Last updated</span>: <span id="updatedAt"></span></p>
+      <button id="refreshTrackingButton" class="button secondary hidden" type="button" data-i18n="refreshStatus">Refresh status</button>
+      <button id="backHomeFromTracking" class="button secondary" type="button" data-i18n="backHome">← Back to Home</button>
+    </section>
+
+    <footer data-i18n="footerHelp">For help with your service request, contact Sahana Sewings directly.</footer>
+  </main>
+  <dialog id="languageDialog" class="language-dialog">
+    <h2 data-i18n="languageTitle">Choose your language</h2>
+    <p data-i18n="languageHelp">Select English or Tamil. You can change this any time using the button above.</p>
+    <div class="language-options">
+      <button id="chooseEnglish" class="button" type="button">English</button>
+      <button id="chooseTamil" class="button secondary" type="button">தமிழ்</button>
+    </div>
+  </dialog>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

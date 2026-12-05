@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#991b1b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Sahana Manager" />
+  <title>Sahana Service Manager</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="IMG_5629.PNG" type="image/png" />
+  <link rel="apple-touch-icon" href="IMG_5629.PNG" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <section id="staffAuthPanel" class="auth-panel hidden">
+    <form id="staffLoginForm" class="panel auth-card">
+      <h2>Staff Sign In</h2>
+      <p>Sign in to manage customer service requests.</p>
+      <label for="staffEmail">Email</label>
+      <input id="staffEmail" type="email" required autocomplete="username" />
+      <label for="staffPassword">Password</label>
+      <div class="password-input">
+        <input id="staffPassword" type="password" required autocomplete="current-password" />
+        <button class="password-toggle" type="button" data-toggle-password="staffPassword" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <button class="btn btn-primary" type="submit">Sign In</button>
+      <div id="authMessage" class="message hidden"></div>
+    </form>
+  </section>
+  <div id="appShell" class="hidden">
+  <header class="topbar">
+    <div class="brand-wrap">
+      <img class="brand-logo" src="IMG_5629.PNG" alt="Sahana Sewings logo" />
+      <div>
+        <h1 id="businessNameDisplay">Sahana Sewings</h1>
+        <p>Service calls • Technician assignments • Payments • Spares</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-light" id="refreshBtn">↻ Refresh</button>
+      <button class="btn btn-primary" id="newJobBtn">＋ New Service</button>
+      <button class="btn btn-light" id="staffSignOutBtn">Sign Out</button>
+    </div>
+  </header>
+
+  <nav class="main-nav" aria-label="Main navigation">
+    <button class="nav-btn active" data-page="dashboard">Dashboard</button>
+    <button class="nav-btn" data-page="jobs">Service Jobs</button>
+    <button class="nav-btn" data-page="history">History</button>
+    <button class="nav-btn" data-page="inventory">Inventory</button>
+    <button class="nav-btn" data-page="payments">Payments</button>
+    <button class="nav-btn" data-page="reports">Reports</button>
+    <button class="nav-btn" data-page="settings">Settings</button>
+  </nav>
+
+  <main class="container">
+    <div id="messageBox" class="message hidden"></div>
+
+    <section class="page active" id="page-dashboard">
+      <div class="page-header">
+        <div>
+          <h2>Dashboard</h2>
+          <p>Quick view of your service work</p>
+        </div>
+        <button class="btn btn-primary" id="recordCallBtn">＋ Record Customer Call</button>
+      </div>
+
+      <div class="stats-grid" id="statsGrid"></div>
+
+      <div class="panel">
+        <h3>New Customer Requests <span id="newRequestCount" class="pill yellow">0</span></h3>
+        <div id="customerRequests"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Recent Service Jobs</h3>
+        <div id="recentJobs"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Quick Actions</h3>
+        <div class="quick-actions">
+          <button class="btn btn-primary" data-action="new-job">＋ New service request</button>
+          <button class="btn btn-dark" data-action="open-inventory-form">＋ Add item price</button>
+          <button class="btn btn-dark" data-action="open-payment-form">＋ Record payment</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="page hidden" id="page-jobs">
+      <div class="page-header">
+        <div>
+          <h2>Service Jobs</h2>
+          <p>Search customer history and update each job</p>
+        </div>
+        <button class="btn btn-primary" id="jobsNewServiceBtn">＋ New Service</button>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <input id="jobSearch" type="text" placeholder="Search name, phone, job ID…" />
+          <select id="statusFilter">
+            <option value="">All statuses</option>
+            <option>New Request</option>
+            <option>Assigned</option>
+            <option>Visit Scheduled</option>
+            <option>In Progress</option>
+            <option>Waiting for Spare Parts</option>
+            <option>Completed</option>
+            <option>Payment Pending</option>
+            <option>Closed</option>
+            <option>Rejected</option>
+          </select>
+        </div>
+        <div id="jobsTable"></div>
+      </div>
+    </section>
+
+    <section class="page hidden" id="page-history">
+      <div class="page-header">
+        <div>
+          <h2>Service History</h2>
+          <p>Search by customer name, phone, or date to review old work</p>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <input id="historySearch" type="text" placeholder="Search name, phone, issue, machine…" />
+          <input id="historyDate" type="date" />
+        </div>
+        <div id="historyTable"></div>
+      </div>
+    </section>
+
+    <section class="page hidden" id="page-inventory">
+      <div class="page-header">
+        <div>
+          <h2>Item Price List</h2>
+          <p>Keep mechanic and customer prices handy</p>
+        </div>
+        <button class="btn btn-primary" id="inventoryAddBtn">＋ Add Item</button>
+      </div>
+
+      <div class="panel">
+        <div class="toolbar">
+          <input id="inventorySearch" type="text" placeholder="Search item…" />
+        </div>
+        <div id="inventoryTable"></div>
+      </div>
+    </section>
+
+    <section class="page hidden" id="page-payments">
+      <div class="page-header">
+        <div>
+          <h2>Payments</h2>
+          <p>Track every payment and know what is due</p>
+        </div>
+        <button class="btn btn-primary" id="paymentAddBtn">＋ Record Payment</button>
+      </div>
+
+      <div class="stats-grid" id="paymentStats"></div>
+
+      <div class="panel">
+        <h3>Payment History</h3>
+        <div id="paymentsTable"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Outstanding Balances</h3>
+        <div id="balancesTable"></div>
+      </div>
+    </section>
+
+    <section class="page hidden" id="page-reports">
+      <div class="page-header">
+        <div>
+          <h2>Reports</h2>
+          <p>Business summary from your local records</p>
+        </div>
+        <button class="btn btn-dark" id="printBtn">Print / Save PDF</button>
+      </div>
+      <div id="reportContent"></div>
+    </section>
+
+    <section class="page hidden" id="page-settings">
+      <div class="page-header"><div><h2>Settings</h2><p>Update your app preferences</p></div></div>
+
+      <div class="panel">
+        <h3>Business Name</h3>
+        <label for="businessName">Store or shop name</label>
+        <input id="businessName" type="text" placeholder="Sahana Sewings" />
+        <div class="form-actions mt-12">
+          <button class="btn btn-primary" id="saveBusinessNameBtn">Save Business Name</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Customer Portal Link</h3>
+        <p>Set the deployed customer portal address. WhatsApp updates will include a link customers can open and track using their job ID.</p>
+        <label for="customerPortalUrl">Customer portal URL</label>
+        <input id="customerPortalUrl" type="url" placeholder="https://your-customer-portal.example.com" />
+        <div class="form-actions mt-12">
+          <button class="btn btn-primary" id="saveCustomerPortalUrlBtn">Save Portal Link</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>New Request Notifications</h3>
+        <p>Enable browser notifications on this device to get an alert when a customer submits a new service request. This is linked to this signed-in browser, not to a phone number.</p>
+        <div id="pushNotificationStatus" class="muted">Notifications are not enabled on this device.</div>
+        <div class="form-actions mt-12">
+          <button class="btn btn-primary" id="enablePushNotificationsBtn" type="button">Enable Notifications on This Device</button>
+          <button class="btn btn-light" id="disablePushNotificationsBtn" type="button">Disable on This Device</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>Technicians</h3>
+        <p>Add technicians to the shared list used by service-job assignments.</p>
+        <form id="technicianForm" class="toolbar technician-form">
+          <input id="technicianNameInput" type="text" maxlength="100" placeholder="Technician name" required />
+          <button class="btn btn-primary" type="submit">Add Technician</button>
+        </form>
+        <div id="technicianList" class="technician-list"></div>
+      </div>
+
+      <div class="panel">
+        <h3>Backup & Restore</h3>
+        <div class="quick-actions">
+          <button class="btn btn-primary" id="exportDataBtn">Export Data</button>
+          <button class="btn btn-dark" id="importDataBtn">Import Data</button>
+        </div>
+        <input type="file" id="importFileInput" accept="application/json" class="hidden" />
+      </div>
+
+      <div class="panel">
+        <h3>Start Fresh</h3>
+        <p>This permanently deletes all service jobs, inventory, payments, and saved settings from this browser.</p>
+        <div class="form-actions mt-12">
+          <button class="btn btn-danger" id="clearAllDataBtn">Delete All App Data</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="page hidden" id="page-jobform">
+      <div class="page-header">
+        <div>
+          <h2 id="jobFormTitle">New Service Request</h2>
+          <p>Record the customer's call and schedule the work</p>
+        </div>
+        <button class="btn btn-light" id="backToJobsBtn">← Back to Jobs</button>
+      </div>
+
+      <div class="panel">
+        <form id="jobForm">
+          <input type="hidden" id="jobId" />
+          <div class="grid-form">
+            <div class="field">
+              <label>Customer Name *</label>
+              <input id="customerName" required />
+            </div>
+            <div class="field">
+              <label>Phone Number *</label>
+              <input id="phone" type="tel" required inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" title="Enter exactly 10 digits" placeholder="10-digit mobile number" />
+            </div>
+            <div class="field">
+              <label>Machine Type *</label>
+              <select id="machineType" required>
+                <option value="">Select type</option>
+                <option>Tailoring Machine</option>
+                <option>Umbrella Model</option>
+                <option>Power / Industrial Machine</option>
+                <option>Table-top / Embroidery</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Brand / Model</label>
+              <input id="brandModel" placeholder="e.g. JACK F6, USHA S2" />
+            </div>
+            <div class="field">
+              <label>Technician</label>
+              <select id="technicianSelect"></select>
+            </div>
+            <div class="field">
+              <label>Visit Date</label>
+              <input id="visitDate" type="date" />
+            </div>
+            <div class="field full">
+              <label>Customer Address</label>
+              <textarea id="address" rows="3" placeholder="Area, street, town / landmark"></textarea>
+            </div>
+            <div class="field full">
+              <label>Problem / Complaint *</label>
+              <textarea id="issue" required placeholder="Describe the issue reported by customer"></textarea>
+              <small>Use words only; numbers are not accepted in the complaint.</small>
+            </div>
+            <div class="field">
+              <label>Status</label>
+              <select id="status">
+                <option>New Request</option>
+                <option>Assigned</option>
+                <option>Visit Scheduled</option>
+                <option>In Progress</option>
+                <option>Waiting for Spare Parts</option>
+                <option>Completed</option>
+                <option>Payment Pending</option>
+                <option>Closed</option>
+                <option>Rejected</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Service Charge (₹)</label>
+              <input id="serviceCharge" type="number" min="0" step="0.01" value="0" />
+            </div>
+            <div class="field">
+              <label>Parts Cost (₹)</label>
+              <input id="partsCost" type="number" min="0" step="0.01" value="0" />
+            </div>
+            <div class="field">
+              <label>Amount Paid (₹)</label>
+              <input id="amountPaid" type="number" min="0" step="0.01" value="0" />
+            </div>
+            <div class="field full">
+              <label>Notes</label>
+              <textarea id="notes" placeholder="Follow-up details, parts needed, etc."></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-light" id="jobShareBtn">Share on WhatsApp</button>
+            <button type="button" class="btn btn-dark" data-action="back-jobs">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Service Job</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="page hidden" id="page-inventoryform">
+      <div class="page-header">
+        <div>
+          <h2>Add Item Price</h2>
+          <p>Save the prices you charge</p>
+        </div>
+        <button class="btn btn-light" data-action="back-inventory">← Back</button>
+      </div>
+      <div class="panel">
+        <form id="inventoryForm">
+          <input type="hidden" id="inventoryId" />
+          <div class="grid-form">
+            <div class="field">
+              <label>Item Name *</label>
+              <input id="itemName" required placeholder="e.g. Motor, scissors, belt" />
+            </div>
+            <div class="field">
+              <label>Mechanic Price (₹)</label>
+              <input id="mechanicPrice" type="number" min="0" step="0.01" value="0" />
+            </div>
+            <div class="field">
+              <label>Customer Price (₹)</label>
+              <input id="customerPrice" type="number" min="0" step="0.01" value="0" />
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-dark" data-action="back-inventory">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Item</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section class="page hidden" id="page-paymentform">
+      <div class="page-header">
+        <div>
+          <h2>Record Payment</h2>
+          <p>Payments linked to a job update its amount paid</p>
+        </div>
+        <button class="btn btn-light" data-action="back-payments">← Back</button>
+      </div>
+      <div class="panel">
+        <form id="paymentForm">
+          <div class="grid-form">
+            <div class="field">
+              <label>Service Job</label>
+              <select id="paymentJob"></select>
+            </div>
+            <div class="field">
+              <label>Customer Name *</label>
+              <input id="paymentCustomer" required />
+            </div>
+            <div class="field">
+              <label>Phone</label>
+              <input id="paymentPhone" type="tel" inputmode="numeric" pattern="[0-9]{10}" minlength="10" maxlength="10" title="Enter exactly 10 digits" placeholder="10-digit mobile number" />
+            </div>
+            <div class="field">
+              <label>Amount Received (₹) *</label>
+              <input id="paymentAmount" type="number" min="1" step="0.01" required />
+            </div>
+            <div class="field">
+              <label>Payment Method</label>
+              <select id="paymentMethod">
+                <option>Cash</option>
+                <option>UPI</option>
+                <option>Bank Transfer</option>
+                <option>Card</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Date</label>
+              <input id="paymentDate" type="date" />
+            </div>
+            <div class="field full">
+              <label>Notes</label>
+              <textarea id="paymentNotes"></textarea>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button type="button" class="btn btn-dark" data-action="back-payments">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Payment</button>
+          </div>
+        </form>
+      </div>
+    </section>
+  </main>
+  </div>
+
+  <dialog id="clearDataDialog" class="confirm-dialog">
+    <form id="clearDataForm">
+      <h2>Confirm data deletion</h2>
+      <p>All service jobs, uploaded documents, inventory, payments, and saved settings will be deleted. Enter your staff account password to continue.</p>
+      <label for="clearDataPassword">Staff account password</label>
+      <div class="password-input">
+        <input id="clearDataPassword" type="password" required autocomplete="current-password" />
+        <button class="password-toggle" type="button" data-toggle-password="clearDataPassword" aria-label="Show password" aria-pressed="false" title="Show password"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      </div>
+      <div id="clearDataError" class="message hidden"></div>
+      <div class="form-actions">
+        <button id="cancelClearDataBtn" type="button" class="btn btn-light">Cancel</button>
+        <button id="confirmClearDataBtn" type="submit" class="btn btn-danger">Verify & Delete All</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

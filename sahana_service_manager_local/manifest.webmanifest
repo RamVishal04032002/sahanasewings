@@ -1,0 +1,17 @@
+{
+  "name": "Sahana Service Manager",
+  "short_name": "Sahana Manager",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6f8",
+  "theme_color": "#991b1b",
+  "icons": [
+    {
+      "src": "IMG_5629.PNG",
+      "sizes": "571x437",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
